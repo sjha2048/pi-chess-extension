@@ -22,14 +22,14 @@ Play chess against the LLM in [pi](https://github.com/badlogic/pi-mono).
 ### From npm
 
 ```bash
-pi install pi-chess-extension
+pi install npm:pi-chess-extension
 ```
 
 Or add to your `~/.pi/agent/settings.json`:
 
 ```json
 {
-  "packages": ["pi-chess-extension@^1.0.0"]
+  "packages": ["npm:pi-chess-extension"]
 }
 ```
 
@@ -37,7 +37,7 @@ Or add to your `~/.pi/agent/settings.json`:
 
 ```json
 {
-  "packages": ["git:github.com/sjha2048/pi-chess-extension@v1.0.0"]
+  "packages": ["git:github.com/sjha2048/pi-chess-extension"]
 }
 ```
 
