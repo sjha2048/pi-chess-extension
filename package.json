@@ -1,5 +1,5 @@
 {
-  "name": "@sjha2048/pi-chess-extension",
+  "name": "pi-chess-extension",
   "version": "1.0.0",
   "description": "Chess game extension for pi - play against the LLM (you as White, LLM as Black)",
   "type": "module",

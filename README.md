@@ -1,4 +1,4 @@
-# @sjha2048/pi-chess-extension
+# pi-chess-extension
 
 Play chess against the LLM in [pi](https://github.com/badlogic/pi-mono). You play as White, the LLM plays as Black.
 
@@ -9,14 +9,14 @@ Play chess against the LLM in [pi](https://github.com/badlogic/pi-mono). You pla
 ### From npm
 
 ```bash
-pi install @sjha2048/pi-chess-extension
+pi install pi-chess-extension
 ```
 
 Or add to your `~/.pi/agent/settings.json`:
 
 ```json
 {
-  "packages": ["@sjha2048/pi-chess-extension@^1.0.0"]
+  "packages": ["pi-chess-extension@^1.0.0"]
 }
 ```
 
