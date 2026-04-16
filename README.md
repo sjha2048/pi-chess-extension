@@ -1,8 +1,21 @@
 # pi-chess-extension
 
+```
+    ♟️  PI CHESS  ♟️
+    ═══════════════
+    
+    ┌───┬───┬───┐
+    │ ♜ │ ♞ │ ♝ │  ╭─────────────────╮
+    ├───┼───┼───┤  │  Play chess     │
+    │ ♟ │ ♟ │ ♟ │  │  against the    │
+    ├───┼───┼───┤  │  LLM in pi!     │
+    │ . │ . │ . │  ╰─────────────────╯
+    └───┴───┴───┘
+```
+
 Play chess against the LLM in [pi](https://github.com/badlogic/pi-mono).
 
-You control the White pieces, the LLM plays as Black.
+**You control the White pieces, the LLM plays as Black.**
 
 ## Installation
 
