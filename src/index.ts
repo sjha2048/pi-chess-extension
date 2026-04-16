@@ -90,8 +90,8 @@ class ChessComponent implements Component {
   private onMove: (move: string) => void;
   private inputBuffer = "";
   private lastError = "";
-  private cursorFile = 4; // e-file
-  private cursorRank = 1; // rank 2 (for white pawn)
+  private cursorFile = 4;
+  private cursorRank = 1;
   private selectedSquare: string | null = null;
   private legalMoves: string[] = [];
 
@@ -108,16 +108,13 @@ class ChessComponent implements Component {
   }
 
   handleInput(data: string): void {
-    // Q to quit
     if (data === "q" || data === "Q") {
       this.onClose();
       return;
     }
 
-    // Only handle on white's turn
     if (this.game.getTurn() !== "w") return;
 
-    // Tab to toggle text/cursor mode
     if (data === "\t" || data === "tab") {
       this.selectedSquare = null;
       this.legalMoves = [];
@@ -127,7 +124,6 @@ class ChessComponent implements Component {
       return;
     }
 
-    // Text mode
     if (this.inputBuffer) {
       if (data === "\n" || data === "\r" || data === "return") {
         if (this.inputBuffer.trim() && this.inputBuffer !== "text") {
@@ -155,7 +151,6 @@ class ChessComponent implements Component {
       return;
     }
 
-    // Cursor mode
     if (data === "\x1b[A" || data === "up") {
       this.cursorRank = Math.min(this.cursorRank + 1, 7);
       this.tui.requestRender();
@@ -177,18 +172,15 @@ class ChessComponent implements Component {
       return;
     }
 
-    // Enter to select or move
     if (data === "\n" || data === "\r" || data === "return") {
       const square = FILES[this.cursorFile] + RANKS[this.cursorRank];
 
       if (this.selectedSquare) {
-        // Make move
         const moveStr = this.selectedSquare + square;
         this.onMove(moveStr);
         this.selectedSquare = null;
         this.legalMoves = [];
       } else {
-        // Select piece
         const piece = this.game.getPieceAt(this.cursorFile, this.cursorRank);
         if (piece) {
           this.selectedSquare = square;
@@ -199,7 +191,6 @@ class ChessComponent implements Component {
       return;
     }
 
-    // Escape to cancel selection
     if (data === "\x1b" || data === "escape") {
       this.selectedSquare = null;
       this.legalMoves = [];
@@ -216,19 +207,21 @@ class ChessComponent implements Component {
     lines.push(this.center("♟ CHESS - You(White) vs LLM(Black)", width));
     lines.push("");
 
-    // Mode
+    // Mode indicator
     if (inTextMode) {
-      lines.push(this.center("[TEXT MODE - Type move, Enter=submit, Tab=cursor, ESC=clear]", width));
+      lines.push(this.center("[TEXT MODE - Enter=submit, Tab=cursor, ESC=clear]", width));
     } else {
       lines.push(this.center("[CURSOR MODE - Arrows=move, Enter=select, Tab=text]", width));
     }
     lines.push("");
 
-    // Board - render rank 8 to 1 (top to bottom)
-    // Each square is 3 chars wide to align with file labels
-    lines.push(this.center("     a   b   c   d   e   f   g   h", width));
+    // Top file labels - aligned with squares (3 chars per square)
+    // " a  b  c  d  e  f  g  h" = space + 8*3 = 25 chars
+    lines.push(this.center(" a  b  c  d  e  f  g  h", width));
+
+    // Board rows
     for (let rank = 7; rank >= 0; rank--) {
-      let row = `  ${RANKS[rank]} `;
+      let row = `${RANKS[rank]}`;
       for (let file = 0; file < 8; file++) {
         const piece = this.game.getPieceAt(file, rank) || ".";
         const square = FILES[file] + RANKS[rank];
@@ -237,20 +230,26 @@ class ChessComponent implements Component {
         const isLegal = this.legalMoves.includes(square);
         const isCursor = !inTextMode && this.cursorFile === file && this.cursorRank === rank;
 
+        // Priority: selected > (cursor+legal) > cursor > legal > normal
         if (isSelected) {
           row += `[${piece}]`;
+        } else if (isCursor && isLegal) {
+          // Cursor on legal move - distinct marker
+          row += `+${piece}+`;
+        } else if (isCursor) {
+          row += `>${piece}<`;  // >< cursor
         } else if (isLegal) {
           row += `*${piece}*`;
-        } else if (isCursor) {
-          row += `>${piece}<`;
         } else {
           row += ` ${piece} `;
         }
       }
-      row += ` ${RANKS[rank]}`;
+      row += `${RANKS[rank]}`;
       lines.push(this.center(row, width));
     }
-    lines.push(this.center("     a   b   c   d   e   f   g   h", width));
+
+    // Bottom file labels
+    lines.push(this.center(" a  b  c  d  e  f  g  h", width));
     lines.push("");
 
     // Status
@@ -259,23 +258,21 @@ class ChessComponent implements Component {
     lines.push(this.center(`Moves: ${moves}`, width));
     lines.push("");
 
-    // Turn info
+    // Action info
     if (this.game.getTurn() === "w") {
       if (inTextMode) {
         lines.push(this.center(`Type: ${this.inputBuffer}_`, width));
       } else if (this.selectedSquare) {
-        lines.push(this.center(`Selected: ${this.selectedSquare}`, width));
-        lines.push(this.center(`Legal moves: ${this.legalMoves.join(", ") || "none"}`, width));
+        lines.push(this.center(`Selected: ${this.selectedSquare} | Legal: ${this.legalMoves.join(", ") || "none"}`, width));
       } else {
-        lines.push(this.center("><> cursor | [] selected | * legal move", width));
+        lines.push(this.center(">< cursor  [] selected  * legal  + pos  Q=quit", width));
       }
       if (this.lastError) {
-        lines.push(this.center(`! ${this.lastError}`, width));
+        lines.push(this.center(`Error: ${this.lastError}`, width));
       }
     } else {
       lines.push(this.center("LLM thinking...", width));
     }
-    lines.push(this.center("Q = quit", width));
 
     return lines;
   }
@@ -287,9 +284,7 @@ class ChessComponent implements Component {
     return " ".repeat(left) + text;
   }
 
-  invalidate(): void {
-    // No-op - we don't cache
-  }
+  invalidate(): void {}
 
   setError(msg: string): void {
     this.lastError = msg;
@@ -323,7 +318,7 @@ export default function (pi: ExtensionAPI) {
           const history = currentGame.moveHistory.join(" ");
           pi.sendUserMessage(
             `Resumed. Your turn as Black.\nFEN: ${fen}\nMoves: ${history || "none"}\n\nUse make_chess_move.`,
-            { deliverAs: "followUp" }
+            { deliverAs: "steer" }
           );
         }
         break;
@@ -436,7 +431,7 @@ export default function (pi: ExtensionAPI) {
     const history = currentGame.moveHistory.join(" ");
     pi.sendUserMessage(
       `${result.san}. Your turn as Black.\nFEN: ${fen}\nMoves: ${history}\n\nUse make_chess_move.`,
-      { deliverAs: "followUp" }
+      { deliverAs: "steer" }
     );
   }
 
