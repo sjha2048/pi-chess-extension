@@ -1,8 +1,8 @@
 # pi-chess-extension
 
-Play chess against the LLM in [pi](https://github.com/badlogic/pi-mono). You play as White, the LLM plays as Black.
+Play chess against the LLM in [pi](https://github.com/badlogic/pi-mono).
 
-![Chess Game Screenshot](https://github.com/user-attachments/assets/chess-screenshot.png)
+You control the White pieces, the LLM plays as Black.
 
 ## Installation
 
