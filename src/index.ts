@@ -225,14 +225,14 @@ class ChessComponent implements Component {
     lines.push("");
 
     // Board - render rank 8 to 1 (top to bottom)
-    lines.push(this.center("   a  b  c  d  e  f  g  h", width));
+    // Each square is 3 chars wide to align with file labels
+    lines.push(this.center("    a   b   c   d   e   f   g   h", width));
     for (let rank = 7; rank >= 0; rank--) {
-      let row = `${RANKS[rank]} `;
+      let row = ` ${RANKS[rank]} `;
       for (let file = 0; file < 8; file++) {
         const piece = this.game.getPieceAt(file, rank) || ".";
         const square = FILES[file] + RANKS[rank];
 
-        // Check if this square is selected, legal move, or cursor
         const isSelected = this.selectedSquare === square;
         const isLegal = this.legalMoves.includes(square);
         const isCursor = !inTextMode && this.cursorFile === file && this.cursorRank === rank;
@@ -250,7 +250,7 @@ class ChessComponent implements Component {
       row += ` ${RANKS[rank]}`;
       lines.push(this.center(row, width));
     }
-    lines.push(this.center("   a  b  c  d  e  f  g  h", width));
+    lines.push(this.center("    a   b   c   d   e   f   g   h", width));
     lines.push("");
 
     // Status
